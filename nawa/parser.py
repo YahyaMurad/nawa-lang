@@ -1,5 +1,5 @@
 from .lexer import CompilationException, Token, TokenKind
-from .nodes import Function, Return, Negation, Integer
+from .nodes import BinaryOp, Expression, Function, Integer, Negation, Return
 
 
 class Parser:
@@ -58,12 +58,23 @@ class Parser:
         self.expect(TokenKind.SEMICOLON)
         return Return(value)
 
-    def parse_expression(self) -> Negation | Integer:
+    def parse_expression(self) -> Expression:
+        left = self.parse_term()
+        
+        while self.peek().kind in (TokenKind.PLUS, TokenKind.MINUS):
+            operator = self.expect(self.peek().kind)
+            right = self.parse_term()
+            left = BinaryOp(left, right, operator.kind)
+
+        return left
+
+
+    def parse_term(self) -> Expression:
         curr = self.peek()
 
         if curr.kind == TokenKind.MINUS:
             self.expect(TokenKind.MINUS)
-            operand = self.parse_expression()
+            operand = self.parse_term()
             return Negation(operand)
         elif curr.kind == TokenKind.INT:
             token = self.expect(TokenKind.INT)

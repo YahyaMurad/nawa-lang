@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from .lexer import TokenKind
 
 
 @dataclass
@@ -10,12 +11,22 @@ class Integer:
 
 @dataclass
 class Negation:
-    value: Integer | Negation
+    value: Expression
+
+
+@dataclass
+class BinaryOp:
+    lhs: Expression
+    rhs: Expression
+    operator: TokenKind
+
+
+Expression = Integer | Negation | BinaryOp
 
 
 @dataclass
 class Return:
-    value: Integer | Negation
+    value: Expression
 
 
 @dataclass

@@ -19,6 +19,7 @@ class TokenKind(Enum):
     SEMICOLON = auto()  # ;
     ARROW = auto()  # ->
     MINUS = auto()  # -
+    PLUS = auto()  # +
 
 
 @dataclass
@@ -37,7 +38,8 @@ SYMBOLS = {
     "{": TokenKind.LBRACE,
     "}": TokenKind.RBRACE,
     ";": TokenKind.SEMICOLON,
-    "-": TokenKind.MINUS
+    "-": TokenKind.MINUS,
+    "+": TokenKind.PLUS
 }
 
 KEYWORDS = {
