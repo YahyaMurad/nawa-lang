@@ -52,12 +52,6 @@ class Parser:
         self.expect(TokenKind.RBRACE)
         return Function(name, body)
 
-    # def parse_return(self) -> Return:
-    #     self.expect(TokenKind.RETURN)
-    #     value = self.expect(TokenKind.INT).value
-    #     self.expect(TokenKind.SEMICOLON)
-    #     return Return(value)
-
     def parse_return(self) -> Return:
         self.expect(TokenKind.RETURN)
         value = self.parse_expression()
