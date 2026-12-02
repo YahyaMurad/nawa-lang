@@ -3,6 +3,20 @@ use crate::ast::*;
 fn generate_expression(expression: &Expr, out: &mut String) {
     match expression {
         Expr::IntLit(n) => out.push_str(&format!("    mov rax, {}\n", n)),
+        Expr::Binary { left, op, right } => {
+            generate_expression(left, out);
+            out.push_str("    push rax\n");
+            generate_expression(right, out);
+            out.push_str("    mov rbx, rax\n");
+            out.push_str("    pop rax\n");
+            
+            match op {
+                BinaryOp::Add => out.push_str("    add rax, rbx\n"),
+                BinaryOp::Sub => out.push_str("    sub rax, rbx\n"),
+                BinaryOp::Mul => out.push_str("    mul rbx\n"),
+                BinaryOp::Div => out.push_str("    cqo\n    idiv rbx\n"),
+            }
+        }
     }
 }
 

@@ -1,5 +1,4 @@
 #[derive(Debug, PartialEq, Clone)]
-#[allow(dead_code)]
 pub enum TokenKind {
     Fn,
     Return,
@@ -12,10 +11,14 @@ pub enum TokenKind {
     RBrace,
     Semicolon,
     Arrow,
+
+    Plus,
+    Minus,
+    Star,
+    Slash
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[allow(dead_code)]
 pub struct Token {
     pub kind: TokenKind,
     pub value: Option<String>,
@@ -67,31 +70,31 @@ pub fn lex(source: &str) -> Vec<Token> {
                     value: Some(number),
                 });
             }
-            '(' => {
+            c @ ('(' | ')' | '{' | '}') => {
+                let kind = match c {
+                    '(' => TokenKind::LParen,
+                    ')' => TokenKind::RParen,
+                    '{' => TokenKind::LBrace,
+                    '}' => TokenKind::RBrace,
+                    _ => unreachable!()
+                };
+
                 tokens.push(Token {
-                    kind: TokenKind::LParen,
-                    value: None,
+                    kind, value: None
                 });
                 chars.next();
             }
-            ')' => {
+            c @ ('+' | '*' | '/') => {
+                let kind = match c {
+                    '+' => TokenKind::Plus,
+                    '*' => TokenKind::Star,
+                    '/' => TokenKind::Slash,
+                    _ => unreachable!()
+                };
+
                 tokens.push(Token {
-                    kind: TokenKind::RParen,
-                    value: None,
-                });
-                chars.next();
-            }
-            '{' => {
-                tokens.push(Token {
-                    kind: TokenKind::LBrace,
-                    value: None,
-                });
-                chars.next();
-            }
-            '}' => {
-                tokens.push(Token {
-                    kind: TokenKind::RBrace,
-                    value: None,
+                    kind,
+                    value: None
                 });
                 chars.next();
             }
@@ -104,10 +107,10 @@ pub fn lex(source: &str) -> Vec<Token> {
                     });
                     chars.next();
                 } else {
-                    panic!(
-                        "Unknown character found after '-', found '{:?}', expected '>'",
-                        chars.next()
-                    );
+                    tokens.push( Token {
+                        kind: TokenKind::Minus,
+                        value: None
+                    });
                 }
             }
             ';' => {

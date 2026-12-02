@@ -1,6 +1,19 @@
 #[derive(Debug)]
+pub enum BinaryOp {
+    Add,
+    Sub,
+    Mul,
+    Div
+}
+
+#[derive(Debug)]
 pub enum Expr {
     IntLit(i64),
+    Binary {
+        left: Box<Expr>,
+        op: BinaryOp,
+        right: Box<Expr>,
+    }
 }
 
 #[derive(Debug)]
