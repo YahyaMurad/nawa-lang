@@ -2,7 +2,9 @@ mod lexer;
 mod ast;
 mod parser;
 mod codegen;
+use std::env;
 use std::fs;
+use std::path::Path;
 use std::process::Command;
 
 fn run(program: &str, args: &[&str]) {
@@ -17,7 +19,19 @@ fn run(program: &str, args: &[&str]) {
 }
 
 fn main() {
-    let contents = fs::read_to_string("./examples/return_binary_op.nw")
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        eprintln!("usage: nawa-lang <file.nw>");
+        std::process::exit(1);
+    }
+
+    let path = &args[1];
+    let name = Path::new(path)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .expect("invalid file name");
+
+    let contents = fs::read_to_string(path)
         .expect("Should have been able to read the file");
 
     let tokens = lexer::lex(&contents);
@@ -30,14 +44,20 @@ fn main() {
     let asm = codegen::generate(&program);
     println!("{}", asm);
 
-    fs::write("./examples/build/out.s", &asm).expect("could not write out.s");
+    fs::create_dir_all("examples/build").expect("could not create build directory");
 
-    run("nasm", &["-f", "elf64", "./examples/build/out.s", "-o", "./examples/build/out.o"]);
-    run("ld", &["./examples/build/out.o", "-o", "./examples/build/out"]);
+    let asm_path = format!("examples/build/{}.s", name);
+    let obj_path = format!("examples/build/{}.o", name);
+    let exe_path = format!("examples/build/{}", name);
 
-    let status = Command::new("./examples/build/out")
+    fs::write(&asm_path, &asm).expect("could not write assembly file");
+
+    run("nasm", &["-f", "elf64", asm_path.as_str(), "-o", obj_path.as_str()]);
+    run("ld", &[obj_path.as_str(), "-o", exe_path.as_str()]);
+
+    let status = Command::new(&exe_path)
         .status()
-        .expect("failed to run ./out");
+        .expect("failed to run the compiled program");
 
     match status.code() {
         Some(code) => println!("exit code: {}", code),
