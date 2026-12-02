@@ -41,7 +41,8 @@ fn main() {
     let program = parser.parse_program();
     println!("{:?}", program);
 
-    let asm = codegen::generate(&program);
+    let mut codegen = codegen::Codegen::new();
+    let asm = codegen.generate(&program);
     println!("{}", asm);
 
     fs::create_dir_all("examples/build").expect("could not create build directory");
