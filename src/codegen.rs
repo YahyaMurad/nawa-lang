@@ -1,11 +1,15 @@
 use crate::ast::*;
+use std::collections::HashMap;
+
 pub struct Codegen {
     out: String,
+    symbol_table: HashMap<String, i64>,
+    stack_offset: i64
 }
 
 impl Codegen {
     pub fn new() -> Self {
-        Codegen { out: String::new() }
+        Codegen { out: String::new(), symbol_table: HashMap::new(), stack_offset: 0 }
     }
 
     pub fn generate(&mut self, program: &Program) -> String {
@@ -26,17 +30,35 @@ impl Codegen {
     }
 
     fn generate_function(&mut self, function: &Function) {
+        self.symbol_table = HashMap::new();
+        self.stack_offset = 0;
+
         self.out.push_str(&format!("{}: \n", function.name));
+        self.out.push_str("    push rbp\n");
+        self.out.push_str("    mov rbp, rsp\n");
 
         for stmt in &function.body {
             self.generate_stmt(stmt);
         }
+        self.out.push_str("    mov rax, 0\n");
+        self.out.push_str("    mov rsp, rbp\n");
+        self.out.push_str("    pop rbp\n");
+        self.out.push_str("    ret\n");
     }
 
     fn generate_stmt(&mut self, stmt: &Stmt) {
         match stmt {
-            Stmt::Return(expr ) => {
+            Stmt::Let { name, value } => {
+                self.generate_expression(value);
+                self.out.push_str("    push rax\n");
+                self.stack_offset += 8;
+
+                self.symbol_table.insert(name.clone(), self.stack_offset);
+            }
+            Stmt::Return(expr) => {
                 self.generate_expression(expr);
+                self.out.push_str("    mov rsp, rbp\n");
+                self.out.push_str("    pop rbp\n");
                 self.out.push_str("    ret\n");
             },
             _ => { panic!("Unsupported statement type"); }
@@ -47,6 +69,10 @@ impl Codegen {
         match expr {
             Expr::IntLit(n) => {
                 self.out.push_str(&format!("    mov rax, {}\n", n))
+            },
+            Expr::Ident(s) => {
+                let offset = self.symbol_table.get(s).unwrap_or_else(|| panic!("Undeclared variable: {}", s));
+                self.out.push_str(&format!("    mov rax, [rbp - {}]\n", offset))
             },
             Expr::Binary { left, op, right } => {
                 self.generate_expression(left);

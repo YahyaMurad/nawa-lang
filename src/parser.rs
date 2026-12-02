@@ -74,11 +74,27 @@ impl Parser {
     }
 
     fn parse_statement(&mut self) -> Stmt {
-        self.expect(TokenKind::Return);
-        let expr = self.parse_expression();
-        self.expect(TokenKind::Semicolon);
+        let kind = self.peek().expect("unexpected end").kind.clone();
 
-        Stmt::Return(expr)
+        match kind {
+            TokenKind::Let => {
+                self.expect(TokenKind::Let);
+                let name = self.expect(TokenKind::Ident);
+                self.expect(TokenKind::Equal);
+                let expr = self.parse_expression();
+                self.expect(TokenKind::Semicolon);
+
+                Stmt::Let { name: name.value.unwrap(), value: expr }
+            },
+            TokenKind::Return => {
+                self.expect(TokenKind::Return);
+                let expr = self.parse_expression();
+                self.expect(TokenKind::Semicolon);
+
+                Stmt::Return(expr)
+            },
+            _ => { panic!("Unsupported statement") }
+        }
     }
 
     fn parse_expression(&mut self) -> Expr {
@@ -118,9 +134,21 @@ impl Parser {
     }
 
     fn parse_primary(&mut self) -> Expr {
-        let token = self.expect(TokenKind::IntLit);
-        let number = token.value.unwrap().parse::<i64>().unwrap();
-    
-        Expr::IntLit(number)
+        let kind = self.peek().expect("unexpected end").kind.clone();
+
+        match kind {
+            TokenKind::IntLit => {
+                let token = self.expect(TokenKind::IntLit);
+                let number = token.value.unwrap().parse::<i64>().unwrap();
+            
+                Expr::IntLit(number)
+            },
+            TokenKind::Ident => {
+                let token = self.expect(TokenKind::Ident);
+
+                Expr::Ident(token.value.unwrap())
+            },
+            _ => { panic!("Unsupported primary") }
+        }
     }
 }

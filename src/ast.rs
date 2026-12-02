@@ -9,6 +9,7 @@ pub enum BinaryOp {
 #[derive(Debug)]
 pub enum Expr {
     IntLit(i64),
+    Ident(String),
     Binary {
         left: Box<Expr>,
         op: BinaryOp,
@@ -19,6 +20,10 @@ pub enum Expr {
 #[derive(Debug)]
 pub enum Stmt {
     Return(Expr),
+    Let {
+        name: String,
+        value: Expr
+    }
 }
 
 #[derive(Debug)]

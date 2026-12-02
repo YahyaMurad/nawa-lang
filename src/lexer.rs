@@ -1,7 +1,8 @@
-#[derive(Debug, PartialEq, Clone)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub enum TokenKind {
     Fn,
     Return,
+    Let,
     Ident,
     IntLit,
 
@@ -15,7 +16,8 @@ pub enum TokenKind {
     Plus,
     Minus,
     Star,
-    Slash
+    Slash,
+    Equal
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -48,6 +50,7 @@ pub fn lex(source: &str) -> Vec<Token> {
                 let (kind, value) = match word.as_str() {
                     "fn" => (TokenKind::Fn, None),
                     "return" => (TokenKind::Return, None),
+                    "let" => (TokenKind::Let, None),
                     _ => (TokenKind::Ident, Some(word)),
                 };
 
@@ -84,11 +87,12 @@ pub fn lex(source: &str) -> Vec<Token> {
                 });
                 chars.next();
             }
-            c @ ('+' | '*' | '/') => {
+            c @ ('+' | '*' | '/' | '=') => {
                 let kind = match c {
                     '+' => TokenKind::Plus,
                     '*' => TokenKind::Star,
                     '/' => TokenKind::Slash,
+                    '=' => TokenKind::Equal,
                     _ => unreachable!()
                 };
 
