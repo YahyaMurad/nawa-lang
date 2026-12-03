@@ -17,7 +17,10 @@ pub enum TokenKind {
     Minus,
     Star,
     Slash,
-    Equal
+    Equal,
+    EqualEqual,
+    Bang,
+    BangEqual,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -87,12 +90,11 @@ pub fn lex(source: &str) -> Vec<Token> {
                 });
                 chars.next();
             }
-            c @ ('+' | '*' | '/' | '=') => {
+            c @ ('+' | '*' | '/') => {
                 let kind = match c {
                     '+' => TokenKind::Plus,
                     '*' => TokenKind::Star,
                     '/' => TokenKind::Slash,
-                    '=' => TokenKind::Equal,
                     _ => unreachable!()
                 };
 
@@ -101,6 +103,36 @@ pub fn lex(source: &str) -> Vec<Token> {
                     value: None
                 });
                 chars.next();
+            }
+            '=' => {
+                chars.next();
+                if chars.peek() == Some(&'=') {
+                    tokens.push(Token {
+                        kind: TokenKind::EqualEqual,
+                        value: None
+                    });
+                    chars.next();
+                } else {
+                    tokens.push(Token {
+                        kind: TokenKind::Equal,
+                        value: None
+                    });
+                }
+            }
+            '!' => {
+                chars.next();
+                if chars.peek() == Some(&'=') {
+                    tokens.push( Token {
+                        kind: TokenKind::BangEqual,
+                        value: None
+                    });
+                    chars.next();
+                } else {
+                    tokens.push( Token {
+                        kind: TokenKind::Bang,
+                        value: None
+                    });
+                }
             }
             '-' => {
                 chars.next();

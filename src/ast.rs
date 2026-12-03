@@ -3,7 +3,9 @@ pub enum BinaryOp {
     Add,
     Sub,
     Mul,
-    Div
+    Div,
+    Eq,
+    Ne
 }
 
 #[derive(Debug)]

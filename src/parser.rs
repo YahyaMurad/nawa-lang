@@ -81,20 +81,38 @@ impl Parser {
                 self.expect(TokenKind::Let);
                 let name = self.expect(TokenKind::Ident);
                 self.expect(TokenKind::Equal);
-                let expr = self.parse_expression();
+                let expr = self.parse_comparison();
                 self.expect(TokenKind::Semicolon);
 
                 Stmt::Let { name: name.value.unwrap(), value: expr }
             },
             TokenKind::Return => {
                 self.expect(TokenKind::Return);
-                let expr = self.parse_expression();
+                let expr = self.parse_comparison();
                 self.expect(TokenKind::Semicolon);
 
                 Stmt::Return(expr)
             },
             _ => { panic!("Unsupported statement") }
         }
+    }
+
+    fn parse_comparison(&mut self) -> Expr {
+        let mut left = self.parse_expression();
+
+        while let Some(token) = self.peek() {
+            let op = match token.kind {
+                TokenKind::EqualEqual => BinaryOp::Eq,
+                TokenKind::BangEqual => BinaryOp::Ne,
+                _ => break
+            };
+
+            self.advance();
+            let right = self.parse_expression();
+            left = Expr::Binary { left: Box::new(left), op, right: Box::new(right) };
+        }
+
+        left
     }
 
     fn parse_expression(&mut self) -> Expr {

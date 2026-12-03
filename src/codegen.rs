@@ -86,6 +86,16 @@ impl Codegen {
                     BinaryOp::Sub => self.out.push_str("    sub rax, rbx\n"),
                     BinaryOp::Mul => self.out.push_str("    mul rbx\n"),
                     BinaryOp::Div => self.out.push_str("    cqo\n    idiv rbx\n"),
+                    BinaryOp::Eq => {
+                        self.out.push_str("    cmp rax, rbx\n");
+                        self.out.push_str("    sete al\n");
+                        self.out.push_str("    movzx rax, al\n");
+                    },
+                    BinaryOp::Ne => {
+                        self.out.push_str("    cmp rax, rbx\n");
+                        self.out.push_str("    setne al\n");
+                        self.out.push_str("    movzx rax, al\n");
+                    }
                 }
             },
             _ => { panic!("Unsupported expression") }
