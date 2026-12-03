@@ -3,6 +3,7 @@ pub enum TokenKind {
     Fn,
     Return,
     Let,
+    Print,
     Ident,
     IntLit,
 
@@ -54,6 +55,7 @@ pub fn lex(source: &str) -> Vec<Token> {
                     "fn" => (TokenKind::Fn, None),
                     "return" => (TokenKind::Return, None),
                     "let" => (TokenKind::Let, None),
+                    "print" => (TokenKind::Print, None),
                     _ => (TokenKind::Ident, Some(word)),
                 };
 

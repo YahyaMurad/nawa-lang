@@ -93,6 +93,13 @@ impl Parser {
 
                 Stmt::Return(expr)
             },
+            TokenKind::Print => {
+                self.expect(TokenKind::Print);
+                let expr = self.parse_comparison();
+                self.expect(TokenKind::Semicolon);
+
+                Stmt::Print(expr)
+            }
             _ => { panic!("Unsupported statement") }
         }
     }

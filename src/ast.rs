@@ -25,7 +25,8 @@ pub enum Stmt {
     Let {
         name: String,
         value: Expr
-    }
+    },
+    Print(Expr)
 }
 
 #[derive(Debug)]

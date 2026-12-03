@@ -16,6 +16,8 @@ impl Codegen {
         self.out.push_str("global _start\n");
         self.out.push_str("section .text\n\n");
 
+        self.generate_print_int();
+
         self.out.push_str("_start:\n");
         self.out.push_str("    call main\n");
         self.out.push_str("    mov rdi, rax\n");
@@ -60,8 +62,11 @@ impl Codegen {
                 self.out.push_str("    mov rsp, rbp\n");
                 self.out.push_str("    pop rbp\n");
                 self.out.push_str("    ret\n");
-            },
-            _ => { panic!("Unsupported statement type"); }
+            }
+            Stmt::Print(expr) => {
+                self.generate_expression(expr);
+                self.out.push_str("    call print_int\n");
+            }
         }
     }
 
@@ -102,4 +107,41 @@ impl Codegen {
         }
     }
 
+    fn generate_print_int(&mut self) {
+        self.out.push_str("print_int:\n");
+        self.out.push_str("    push rbp\n");
+        self.out.push_str("    mov rbp, rsp\n");
+        self.out.push_str("    sub rsp, 32\n");
+        self.out.push_str("    lea rsi, [rbp - 1]\n");
+        self.out.push_str("    mov byte [rsi], 10\n");
+        self.out.push_str("    mov rcx, 1\n");
+        self.out.push_str("    mov r8, rax\n");
+        self.out.push_str("    test rax, rax\n");
+        self.out.push_str("    jns .convert\n");
+        self.out.push_str("    neg rax\n");
+        self.out.push_str(".convert:\n");
+        self.out.push_str("    mov rbx, 10\n");
+        self.out.push_str(".loop:\n");
+        self.out.push_str("    xor rdx, rdx\n");
+        self.out.push_str("    div rbx\n");
+        self.out.push_str("    add dl, '0'\n");
+        self.out.push_str("    dec rsi\n");
+        self.out.push_str("    mov [rsi], dl\n");
+        self.out.push_str("    inc rcx\n");
+        self.out.push_str("    test rax, rax\n");
+        self.out.push_str("    jnz .loop\n");
+        self.out.push_str("    test r8, r8\n");
+        self.out.push_str("    jns .write\n");
+        self.out.push_str("    dec rsi\n");
+        self.out.push_str("    mov byte [rsi], '-'\n");
+        self.out.push_str("    inc rcx\n");
+        self.out.push_str(".write:\n");
+        self.out.push_str("    mov rax, 1\n");
+        self.out.push_str("    mov rdi, 1\n");
+        self.out.push_str("    mov rdx, rcx\n");
+        self.out.push_str("    syscall\n");
+        self.out.push_str("    mov rsp, rbp\n");
+        self.out.push_str("    pop rbp\n");
+        self.out.push_str("    ret\n\n");
+    }
 }
