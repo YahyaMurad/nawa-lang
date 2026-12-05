@@ -68,13 +68,13 @@ impl Codegen {
                 self.generate_expression(expr);
                 self.out.push_str("    call print_int\n");
             }
-            Stmt::If { condition, body } => {
+            Stmt::If { condition, body, else_body} => {
                 let if_label = self.if_counter;
                 self.if_counter += 1;
 
                 self.generate_expression(condition);
                 self.out.push_str("     cmp rax, 0\n");
-                self.out.push_str(&format!("     je .end_if_{}\n", if_label));
+                self.out.push_str(&format!("     je .else_{}\n", if_label));
 
                 let saved_offset = self.stack_offset;
                 let saved_symbols = self.symbol_table.clone();
@@ -91,7 +91,26 @@ impl Codegen {
                 self.stack_offset = saved_offset;
                 self.symbol_table = saved_symbols;
 
-                self.out.push_str(&format!("    .end_if_{}:", if_label));
+                self.out.push_str(&format!("     jmp .end_if_{}\n", if_label));
+
+                self.out.push_str(&format!("    .else_{}:\n", if_label));
+
+                let saved_offset = self.stack_offset;
+                let saved_symbols = self.symbol_table.clone();
+                if let Some(statements) = else_body {
+                    for statement in statements {
+                        self.generate_stmt(statement);
+                    }
+                }
+                let block_size = self.stack_offset - saved_offset;
+                if block_size > 0 {
+                    self.out.push_str(&format!("    add rsp, {}\n", block_size));
+                }
+
+                self.stack_offset = saved_offset;
+                self.symbol_table = saved_symbols;
+
+                self.out.push_str(&format!("    .end_if_{}:\n", if_label));
             }
         }
     }

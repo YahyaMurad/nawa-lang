@@ -1,0 +1,14 @@
+fn main() -> int {
+    let x = 3;
+
+    if x == 3 {
+        let y = 6;
+        print y;
+    } else {
+        let y = 7;
+        print y;
+    }
+
+    let z = 5;
+    print z;
+}

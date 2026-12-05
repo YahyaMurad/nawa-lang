@@ -29,7 +29,8 @@ pub enum Stmt {
     Print(Expr),
     If {
         condition: Expr,
-        body: Vec<Stmt>
+        body: Vec<Stmt>,
+        else_body: Option<Vec<Stmt>>
     }
 }
 

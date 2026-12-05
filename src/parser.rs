@@ -115,8 +115,27 @@ impl Parser {
                 }
 
                 self.expect(TokenKind::RBrace);
+  
+                let else_body = if self.peek().map(|t| t.kind) == Some(TokenKind::Else) {
+                    self.expect(TokenKind::Else);
+                    self.expect(TokenKind::LBrace);
 
-                Stmt::If { condition: expr, body: statements }
+                    let mut statements = Vec::new();
+
+                    while let Some(token) = self.peek() {
+                        if token.kind == TokenKind::RBrace {
+                            break;
+                        }
+                        statements.push(self.parse_statement());
+                    }
+
+                    self.expect(TokenKind::RBrace);
+                    Some(statements)
+                } else {
+                    None
+                };
+
+                Stmt::If { condition: expr, body: statements, else_body }
             },
             _ => { panic!("Unsupported statement") }
         }
