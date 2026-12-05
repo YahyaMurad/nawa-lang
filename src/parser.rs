@@ -99,7 +99,25 @@ impl Parser {
                 self.expect(TokenKind::Semicolon);
 
                 Stmt::Print(expr)
-            }
+            },
+            TokenKind::If => {
+                self.expect(TokenKind::If);
+                let expr = self.parse_comparison();
+                self.expect(TokenKind::LBrace);
+
+                let mut statements  = Vec::new();
+
+                while let Some(token) = self.peek() {
+                    if token.kind == TokenKind::RBrace {
+                        break;
+                    }
+                    statements.push(self.parse_statement());
+                }
+
+                self.expect(TokenKind::RBrace);
+
+                Stmt::If { condition: expr, body: statements }
+            },
             _ => { panic!("Unsupported statement") }
         }
     }

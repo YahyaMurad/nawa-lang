@@ -4,12 +4,13 @@ use std::collections::HashMap;
 pub struct Codegen {
     out: String,
     symbol_table: HashMap<String, i64>,
-    stack_offset: i64
+    stack_offset: i64,
+    if_counter: i64
 }
 
 impl Codegen {
     pub fn new() -> Self {
-        Codegen { out: String::new(), symbol_table: HashMap::new(), stack_offset: 0 }
+        Codegen { out: String::new(), symbol_table: HashMap::new(), stack_offset: 0, if_counter: 0 }
     }
 
     pub fn generate(&mut self, program: &Program) -> String {
@@ -66,6 +67,31 @@ impl Codegen {
             Stmt::Print(expr) => {
                 self.generate_expression(expr);
                 self.out.push_str("    call print_int\n");
+            }
+            Stmt::If { condition, body } => {
+                let if_label = self.if_counter;
+                self.if_counter += 1;
+
+                self.generate_expression(condition);
+                self.out.push_str("     cmp rax, 0\n");
+                self.out.push_str(&format!("     je .end_if_{}\n", if_label));
+
+                let saved_offset = self.stack_offset;
+                let saved_symbols = self.symbol_table.clone();
+                
+                for statement in body {
+                    self.generate_stmt(statement);
+                }
+                
+                let block_size = self.stack_offset - saved_offset;
+                if block_size > 0 {
+                    self.out.push_str(&format!("    add rsp, {}\n", block_size));
+                }
+
+                self.stack_offset = saved_offset;
+                self.symbol_table = saved_symbols;
+
+                self.out.push_str(&format!("    .end_if_{}:", if_label));
             }
         }
     }

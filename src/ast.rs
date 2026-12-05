@@ -26,7 +26,11 @@ pub enum Stmt {
         name: String,
         value: Expr
     },
-    Print(Expr)
+    Print(Expr),
+    If {
+        condition: Expr,
+        body: Vec<Stmt>
+    }
 }
 
 #[derive(Debug)]
