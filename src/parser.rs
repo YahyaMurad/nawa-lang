@@ -86,6 +86,14 @@ impl Parser {
 
                 Stmt::Let { name: name.value.unwrap(), value: expr }
             },
+            TokenKind::Ident => {
+                let name = self.expect(TokenKind::Ident);
+                self.expect(TokenKind::Equal);
+                let expr = self.parse_comparison();
+                self.expect(TokenKind::Semicolon);
+
+                Stmt::Assign { name: name.value.unwrap(), value: expr }
+            },
             TokenKind::Return => {
                 self.expect(TokenKind::Return);
                 let expr = self.parse_comparison();

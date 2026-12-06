@@ -58,6 +58,11 @@ impl Codegen {
 
                 self.symbol_table.insert(name.clone(), self.stack_offset);
             }
+            Stmt::Assign { name, value } => {
+                self.generate_expression(value);
+                let offset= self.symbol_table.get(name).expect("Undeclared variable");
+                self.out.push_str(&format!("    mov [rbp - {}], rax\n", offset));
+            }
             Stmt::Return(expr) => {
                 self.generate_expression(expr);
                 self.out.push_str("    mov rsp, rbp\n");
