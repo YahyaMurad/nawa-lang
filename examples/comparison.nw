@@ -1,0 +1,11 @@
+fn main() -> int {
+    let x = 5;
+
+    print x >= 5;
+    print x > 5;
+
+    let y = 10;
+
+    print y < 15;
+    print y <= 10;
+}

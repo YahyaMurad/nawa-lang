@@ -156,6 +156,10 @@ impl Parser {
             let op = match token.kind {
                 TokenKind::EqualEqual => BinaryOp::Eq,
                 TokenKind::BangEqual => BinaryOp::Ne,
+                TokenKind::LessThan => BinaryOp::Lt,
+                TokenKind::LessThanEqual => BinaryOp::Le,
+                TokenKind::GreaterThan => BinaryOp::Gt,
+                TokenKind::GreaterThanEqual => BinaryOp::Ge,
                 _ => break
             };
 

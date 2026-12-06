@@ -150,6 +150,26 @@ impl Codegen {
                         self.out.push_str("    cmp rax, rbx\n");
                         self.out.push_str("    setne al\n");
                         self.out.push_str("    movzx rax, al\n");
+                    },
+                    BinaryOp::Lt => {
+                        self.out.push_str("    cmp rax, rbx\n");
+                        self.out.push_str("    setl al\n");
+                        self.out.push_str("    movzx rax, al\n");
+                    },
+                    BinaryOp::Le => {
+                        self.out.push_str("    cmp rax, rbx\n");
+                        self.out.push_str("    setle al\n");
+                        self.out.push_str("    movzx rax, al\n");
+                    },
+                    BinaryOp::Gt => {
+                        self.out.push_str("    cmp rax, rbx\n");
+                        self.out.push_str("    setg al\n");
+                        self.out.push_str("    movzx rax, al\n");
+                    },
+                    BinaryOp::Ge => {
+                        self.out.push_str("    cmp rax, rbx\n");
+                        self.out.push_str("    setge al\n");
+                        self.out.push_str("    movzx rax, al\n");
                     }
                 }
             },

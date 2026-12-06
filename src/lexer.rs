@@ -24,6 +24,10 @@ pub enum TokenKind {
     EqualEqual,
     Bang,
     BangEqual,
+    LessThan,
+    LessThanEqual,
+    GreaterThan,
+    GreaterThanEqual,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -109,6 +113,36 @@ pub fn lex(source: &str) -> Vec<Token> {
                     value: None
                 });
                 chars.next();
+            }
+            '>' => {
+                chars.next();
+                if chars.peek() == Some(&'=') {
+                    tokens.push(Token {
+                        kind: TokenKind::GreaterThanEqual,
+                        value: None
+                    });
+                    chars.next();
+                } else {
+                    tokens.push(Token {
+                        kind: TokenKind::GreaterThan,
+                        value: None
+                    });
+                }
+            }
+            '<' => {
+                chars.next();
+                if chars.peek() == Some(&'=') {
+                    tokens.push(Token {
+                        kind: TokenKind::LessThanEqual,
+                        value: None
+                    });
+                    chars.next();
+                } else {
+                    tokens.push(Token {
+                        kind: TokenKind::LessThan,
+                        value: None
+                    });
+                }
             }
             '=' => {
                 chars.next();

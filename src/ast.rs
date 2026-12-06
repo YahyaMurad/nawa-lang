@@ -5,7 +5,11 @@ pub enum BinaryOp {
     Mul,
     Div,
     Eq,
-    Ne
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge
 }
 
 #[derive(Debug)]
