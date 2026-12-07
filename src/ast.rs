@@ -39,6 +39,10 @@ pub enum Stmt {
         condition: Expr,
         body: Vec<Stmt>,
         else_body: Option<Vec<Stmt>>
+    },
+    While {
+        condition: Expr,
+        body: Vec<Stmt>
     }
 }
 

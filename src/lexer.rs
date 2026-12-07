@@ -4,6 +4,7 @@ pub enum TokenKind {
     Return,
     If,
     Else,
+    While,
     Let,
     Print,
     Ident,
@@ -64,6 +65,7 @@ pub fn lex(source: &str) -> Vec<Token> {
                     "print" => (TokenKind::Print, None),
                     "if" => (TokenKind::If, None),
                     "else" => (TokenKind::Else, None),
+                    "while" => (TokenKind::While, None),
                     _ => (TokenKind::Ident, Some(word)),
                 };
 

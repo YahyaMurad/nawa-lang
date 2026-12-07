@@ -108,6 +108,24 @@ impl Parser {
 
                 Stmt::Print(expr)
             },
+            TokenKind::While => {
+                self.expect(TokenKind::While);
+                let expr = self.parse_comparison();
+                self.expect(TokenKind::LBrace);
+
+                let mut statements = Vec::new();
+
+                while let Some(token) = self.peek() {
+                    if token.kind == TokenKind::RBrace {
+                        break;
+                    }
+                    statements.push(self.parse_statement());
+                }
+
+                self.expect(TokenKind::RBrace);
+
+                Stmt::While { condition: expr, body: statements }
+            }
             TokenKind::If => {
                 self.expect(TokenKind::If);
                 let expr = self.parse_comparison();
