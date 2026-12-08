@@ -7,6 +7,7 @@ pub struct Codegen {
     stack_offset: i64,
     if_counter: i64,
     while_counter: i64,
+    for_counter: i64,
 }
 
 impl Codegen {
@@ -16,7 +17,8 @@ impl Codegen {
             symbol_table: HashMap::new(),
             stack_offset: 0,
             if_counter: 0,
-            while_counter: 0
+            while_counter: 0,
+            for_counter: 0
         }
     }
 
@@ -107,6 +109,49 @@ impl Codegen {
 
                 self.out.push_str(&format!("    jmp .while_start_{}\n", while_label));
                 self.out.push_str(&format!(".while_end_{}:\n", while_label));
+            }
+            Stmt::For { name, start, end, body } => {
+                let for_label = self.for_counter;
+                self.for_counter += 1;
+
+                
+                let saved_offset = self.stack_offset;
+                let saved_symbols = self.symbol_table.clone();
+
+                self.generate_expression(start);
+                self.out.push_str("    push rax\n");
+                self.stack_offset += 8;
+                self.symbol_table.insert(name.clone(), self.stack_offset);
+                let i_offset = self.stack_offset;
+
+                self.out.push_str(&format!(".for_start_{}:\n", for_label));
+                
+                self.generate_expression(end);
+                self.out.push_str(&format!("    cmp [rbp - {}], rax\n", i_offset));
+                self.out.push_str(&format!("    jge .for_end_{}\n", for_label));
+
+                let body_offset = self.stack_offset;
+                    let body_symbols = self.symbol_table.clone();
+
+                for statement in body {
+                    self.generate_stmt(statement);
+                }
+
+                let block_size = self.stack_offset - body_offset;
+                if block_size > 0 {
+                    self.out.push_str(&format!("    add rsp, {}\n", block_size));
+                }
+                self.stack_offset = body_offset;
+                self.symbol_table = body_symbols;
+                
+                self.out.push_str(&format!("    inc qword [rbp - {}]\n", i_offset));
+                self.out.push_str(&format!("    jmp .for_start_{}\n", for_label));
+                self.out.push_str(&format!(".for_end_{}:\n", for_label));
+                
+                
+                self.out.push_str("    add rsp, 8\n");
+                self.stack_offset = saved_offset;
+                self.symbol_table = saved_symbols;
             }
             Stmt::If { condition, body, else_body} => {
                 let if_label = self.if_counter;

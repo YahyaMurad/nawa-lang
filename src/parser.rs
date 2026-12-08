@@ -126,6 +126,31 @@ impl Parser {
 
                 Stmt::While { condition: expr, body: statements }
             }
+            TokenKind::For => {
+                self.expect(TokenKind::For);
+                let name = self.expect(TokenKind::Ident).value.unwrap();
+                self.expect(TokenKind::In);
+
+                let start = self.parse_comparison();
+                self.expect(TokenKind::Arrow);
+                let end =  self.parse_comparison();
+
+                self.expect(TokenKind::LBrace);
+
+                let mut statements = Vec::new();
+
+                while let Some(token) = self.peek() {
+                    if token.kind == TokenKind::RBrace {
+                        break;
+                    }
+
+                    statements.push(self.parse_statement());
+                }
+
+                self.expect(TokenKind::RBrace);
+
+                Stmt::For { name, start, end, body: statements }
+            }
             TokenKind::If => {
                 self.expect(TokenKind::If);
                 let expr = self.parse_comparison();

@@ -43,6 +43,12 @@ pub enum Stmt {
     While {
         condition: Expr,
         body: Vec<Stmt>
+    },
+    For {
+        name: String,
+        start: Expr,
+        end: Expr,
+        body: Vec<Stmt>
     }
 }
 
